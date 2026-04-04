@@ -1,58 +1,46 @@
+// pages/Thoughts.tsx
+import { useState, useEffect } from "react";
 import Footer from "../components/Footer";
 
-// Expanded blog data with dates and read times
-const thoughtsData = [
-  { 
-    id: 1,
-    icon: "🧠", 
-    title: "Breaking Down Graph Algorithms", 
-    category: "Engineering",
-    date: "Apr 2, 2026",
-    readTime: "8 min read"
-  },
-  { 
-    id: 2,
-    icon: "⚡", 
-    title: "Optimizing React Re-renders in Complex UIs", 
-    category: "Engineering",
-    date: "Mar 15, 2026",
-    readTime: "6 min read"
-  },
-  { 
-    id: 3,
-    icon: "📈", 
-    title: "Productize Your Design Skills", 
-    category: "Business",
-    date: "Feb 28, 2026",
-    readTime: "5 min read"
-  },
-  { 
-    id: 4,
-    icon: "🔗", 
-    title: "Designing for Shareability", 
-    category: "Design",
-    date: "Feb 10, 2026",
-    readTime: "4 min read"
-  },
-  { 
-    id: 5,
-    icon: "📱", 
-    title: "The Age of Mobile and VR", 
-    category: "Business",
-    date: "Jan 22, 2026",
-    readTime: "5 min read"
-  },
-  { 
-    id: 6,
-    icon: "💻", 
-    title: "Freelancing in Digital Design", 
-    category: "Business",
-    date: "Jan 05, 2026",
-    readTime: "7 min read"
-  },
-];
+// Define the TypeScript type for your database documents
+type ThoughtType = {
+  _id: string;
+  icon: string;
+  title: string;
+  category: string;
+  readTime: string;
+  createdAt: string;
+};
 
 export default function Thoughts() {
+  const [thoughts, setThoughts] = useState<ThoughtType[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch thoughts from your backend when the page loads
+  useEffect(() => {
+    const fetchThoughts = async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/thoughts');
+        if (!response.ok) throw new Error('Failed to fetch thoughts');
+        
+        const data = await response.json();
+        setThoughts(data);
+      } catch (error) {
+        console.error("Error fetching thoughts:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchThoughts();
+  }, []);
+
+  // Helper function to format MongoDB ISO dates into "Mon DD, YYYY"
+  const formatDate = (dateString: string) => {
+    const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' };
+    return new Date(dateString).toLocaleDateString('en-US', options);
+  };
+
   return (
     <>
       <header className="header">
@@ -64,12 +52,25 @@ export default function Thoughts() {
         </p>
       </header>
 
-      <section className="thoughts-list-section" style={{ maxWidth: '800px', marginBottom: '60px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {thoughtsData.map((article) => (
-            <ArticleCard key={article.id} {...article} />
-          ))}
-        </div>
+      <section className="thoughts-list-section" style={{ maxWidth: '800px', marginBottom: '60px', minHeight: '50vh' }}>
+        {isLoading ? (
+          <p style={{ color: '#a1a1aa', textAlign: 'center', marginTop: '40px' }}>Loading thoughts from database...</p>
+        ) : thoughts.length === 0 ? (
+          <p style={{ color: '#a1a1aa', textAlign: 'center', marginTop: '40px' }}>No thoughts published yet. Add some to your database!</p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {thoughts.map((article) => (
+              <ArticleCard 
+                key={article._id} 
+                icon={article.icon}
+                title={article.title}
+                category={article.category}
+                readTime={article.readTime}
+                date={formatDate(article.createdAt)}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       <Footer />
@@ -77,7 +78,7 @@ export default function Thoughts() {
   );
 }
 
-// An expanded version of your ThoughtCard for the dedicated blog page
+// Sub-component for individual articles
 function ArticleCard({
   icon,
   title,
@@ -100,8 +101,13 @@ function ArticleCard({
         justifyContent: 'space-between',
         padding: '20px',
         cursor: 'pointer',
-        transition: 'background-color 0.2s ease'
+        transition: 'background-color 0.2s ease',
+        backgroundColor: 'rgba(255, 255, 255, 0.02)',
+        borderRadius: '12px',
+        border: '1px solid rgba(255, 255, 255, 0.05)'
       }}
+      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)'}
+      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.02)'}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
         <div className="thought-icon-box" aria-hidden="true" style={{ fontSize: '1.5rem' }}>
@@ -111,7 +117,7 @@ function ArticleCard({
           <h3 className="thought-title" style={{ fontSize: '1.1rem', marginBottom: '4px', color: '#fff' }}>
             {title}
           </h3>
-          <p className="thought-category" style={{ fontSize: '0.85rem', color: '#a1a1aa' }}>
+          <p className="thought-category" style={{ fontSize: '0.85rem', color: '#a1a1aa', margin: 0 }}>
             {category} • {date}
           </p>
         </div>

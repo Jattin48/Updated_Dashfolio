@@ -1,46 +1,42 @@
+// pages/Projects.tsx
+import { useState, useEffect } from "react";
 import Footer from "../components/Footer";
 
-// Your actual project data
-const projectsData = [
-  {
-    title: "UNIVERSE",
-    description:
-      "A comprehensive full-stack college selection platform designed to help students navigate their educational options.",
-    techStack: ["MongoDB", "Express", "React", "Node.js"],
-    imgUrl: "https://via.placeholder.com/600x320?text=UNIVERSE+Project",
-    demoLink: "#",
-    githubLink: "#",
-  },
-  {
-    title: "Liquid UI",
-    description:
-      "An innovative web application where the frontend user interface dynamically adapts and changes based on the sentiment of the user's text input.",
-    techStack: ["MERN Stack", "Sentiment Analysis API"],
-    imgUrl: "https://via.placeholder.com/600x320?text=Liquid+UI",
-    demoLink: "#",
-    githubLink: "#",
-  },
-  {
-    title: "Varanasi Chocolatiers",
-    description:
-      "A custom-built digital storefront and landing page for a local homemade chocolate business, featuring a highly visual and appetizing design.",
-    techStack: ["React", "CSS", "Frontend"],
-    imgUrl: "https://via.placeholder.com/600x320?text=Chocolate+Store",
-    demoLink: "#",
-    githubLink: "#",
-  },
-  {
-    title: "Personal Dashboard UI",
-    description:
-      "A sleek, framer-inspired personal portfolio and dashboard built to showcase projects, digital products, and thoughts.",
-    techStack: ["MERN Stack", "Google Stitch", "React Router"],
-    imgUrl: "https://via.placeholder.com/600x320?text=Portfolio+Dashboard",
-    demoLink: "#",
-    githubLink: "#",
-  },
-];
+// Define what the project data looks like so TypeScript is happy
+type ProjectType = {
+  _id: string;
+  title: string;
+  description: string;
+  techStack: string[];
+  imgUrl: string;
+  demoLink: string;
+  githubLink: string;
+};
 
 export default function Projects() {
+  const [projects, setProjects] = useState<ProjectType[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch projects from your backend when the page loads
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        // Make sure your backend server is running on port 5000!
+        const response = await fetch('http://localhost:5000/api/projects');
+        if (!response.ok) throw new Error('Failed to fetch projects');
+        
+        const data = await response.json();
+        setProjects(data);
+      } catch (error) {
+        console.error("Error fetching projects:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProjects();
+  }, []);
+
   return (
     <>
       <header className="header">
@@ -52,12 +48,23 @@ export default function Projects() {
         </p>
       </header>
 
-      <section className="projects-section">
-        <div className="cards-row projects-grid">
-          {projectsData.map((project, index) => (
-            <ProjectCard key={index} {...project} />
-          ))}
-        </div>
+      {/* Added minHeight so the footer doesn't jump up while loading */}
+      <section className="projects-section" style={{ minHeight: '50vh', marginBottom: '60px' }}>
+        {isLoading ? (
+          <p style={{ color: '#a1a1aa', textAlign: 'center', marginTop: '40px' }}>
+            Loading projects from database...
+          </p>
+        ) : projects.length === 0 ? (
+          <p style={{ color: '#a1a1aa', textAlign: 'center', marginTop: '40px' }}>
+            No projects found. Add some to your database!
+          </p>
+        ) : (
+          <div className="cards-row projects-grid">
+            {projects.map((project) => (
+              <ProjectCard key={project._id} {...project} />
+            ))}
+          </div>
+        )}
       </section>
 
       <Footer />
@@ -65,7 +72,7 @@ export default function Projects() {
   );
 }
 
-// Custom component for Projects to handle tech stack pills and links
+// Custom component to handle tech stack pills and links dynamically
 function ProjectCard({
   title,
   description,
@@ -73,14 +80,7 @@ function ProjectCard({
   imgUrl,
   demoLink,
   githubLink,
-}: {
-  title: string;
-  description: string;
-  techStack: string[];
-  imgUrl: string;
-  demoLink: string;
-  githubLink: string;
-}) {
+}: Omit<ProjectType, "_id">) { // Omit _id since it's not used in the UI rendering
   return (
     <article className="new-drop-card project-card">
       <img src={imgUrl} alt={`${title} preview`} className="new-drop-image" />
@@ -108,8 +108,8 @@ function ProjectCard({
         </div>
 
         <div className="project-links" style={{ display: 'flex', gap: '12px', marginTop: '16px' }}>
-          <a href={demoLink} className="btn" style={{ padding: '6px 12px', fontSize: '0.85rem' }}>Live Demo</a>
-          <a href={githubLink} className="btn about-btn" style={{ padding: '6px 12px', fontSize: '0.85rem' }}>GitHub</a>
+          <a href={demoLink} target="_blank" rel="noopener noreferrer" className="btn" style={{ padding: '6px 12px', fontSize: '0.85rem' }}>Live Demo</a>
+          <a href={githubLink} target="_blank" rel="noopener noreferrer" className="btn about-btn" style={{ padding: '6px 12px', fontSize: '0.85rem' }}>GitHub</a>
         </div>
       </div>
     </article>

@@ -1,40 +1,60 @@
+// pages/Feed.tsx
+import { useState, useEffect } from "react";
 import Footer from "../components/Footer";
 
-// Your feed data: Mix of videos, project updates, and quick thoughts
-const feedItems = [
-  {
-    id: 1,
-    type: "video",
-    date: "Just now",
-    title: "Mastering Graph Algorithms in JS",
-    description: "Just dropped a new video breaking down Dijkstra's algorithm and how to implement it cleanly in JavaScript. Essential for your next DSA interview!",
-    linkText: "Watch on YouTube →",
-    linkUrl: "https://youtube.com",
-    tag: "YouTube",
-  },
-  {
-    id: 2,
-    type: "update",
-    date: "2 days ago",
-    title: "Liquid UI is officially live 🚀",
-    description: "After weeks of tweaking the sentiment analysis API, the dynamic frontend is finally behaving. Really proud of how the UI shifts based on the text inputs.",
-    linkText: "Check the Repo →",
-    linkUrl: "https://github.com",
-    tag: "Project Update",
-  },
-  {
-    id: 3,
-    type: "thought",
-    date: "1 week ago",
-    title: "Why React Server Components are game-changing",
-    description: "Been reading up on RSCs lately. The ability to keep heavy dependencies on the server while still shipping interactive UI is going to completely shift how we build full-stack apps.",
-    linkText: null,
-    linkUrl: null,
-    tag: "Insight",
-  },
-];
+// Define the TypeScript type for your database documents
+type FeedItemType = {
+  _id: string;
+  type: string;
+  title: string;
+  description: string;
+  linkText: string | null;
+  linkUrl: string | null;
+  tag: string;
+  createdAt: string;
+};
 
 export default function Feed() {
+  const [feedItems, setFeedItems] = useState<FeedItemType[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch feed items from your backend when the page loads
+  useEffect(() => {
+    const fetchFeed = async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/feed');
+        if (!response.ok) throw new Error('Failed to fetch feed');
+        
+        const data = await response.json();
+        setFeedItems(data);
+      } catch (error) {
+        console.error("Error fetching feed:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchFeed();
+  }, []);
+
+  // Helper to convert dates into "2 days ago", "Just now", etc.
+  const getRelativeTime = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+    if (seconds < 60) return "Just now";
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 30) return `${days}d ago`;
+    
+    // Fallback for older posts
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  };
+
   return (
     <>
       <header className="header">
@@ -46,12 +66,26 @@ export default function Feed() {
         </p>
       </header>
 
-      <section className="feed-section" style={{ maxWidth: "700px", marginBottom: "60px" }}>
-        <div className="feed-timeline" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-          {feedItems.map((item) => (
-            <FeedCard key={item.id} {...item} />
-          ))}
-        </div>
+      <section className="feed-section" style={{ maxWidth: "700px", marginBottom: "60px", minHeight: "50vh" }}>
+        {isLoading ? (
+          <p style={{ color: '#a1a1aa', textAlign: 'center', marginTop: '40px' }}>Syncing timeline from database...</p>
+        ) : feedItems.length === 0 ? (
+          <p style={{ color: '#a1a1aa', textAlign: 'center', marginTop: '40px' }}>No activity yet. Add some to your database!</p>
+        ) : (
+          <div className="feed-timeline" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+            {feedItems.map((item) => (
+              <FeedCard 
+                key={item._id} 
+                date={getRelativeTime(item.createdAt)}
+                title={item.title}
+                description={item.description}
+                linkText={item.linkText}
+                linkUrl={item.linkUrl}
+                tag={item.tag}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       <Footer />
@@ -59,7 +93,7 @@ export default function Feed() {
   );
 }
 
-// Custom component for the timeline look
+// Sub-component for individual feed items
 function FeedCard({
   date,
   title,
@@ -82,8 +116,11 @@ function FeedCard({
         padding: "24px", 
         backgroundColor: "rgba(255, 255, 255, 0.03)", 
         border: "1px solid rgba(255, 255, 255, 0.1)", 
-        borderRadius: "12px" 
+        borderRadius: "12px",
+        transition: "background-color 0.2s ease"
       }}
+      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)'}
+      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.03)'}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
         <span style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>{date}</span>
