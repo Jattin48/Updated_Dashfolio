@@ -13,9 +13,9 @@ import Boutique from "./pages/Boutique";
 import Projects from "./pages/Projects";
 import Services from "./pages/Services";
 import About from "./pages/About";
-// import Feed from "./pages/Feed";
-// import Thoughts from "./pages/Thoughts";
-// import Contact from "./pages/Contact";
+import Feed from "./pages/Feed";
+import Thoughts from "./pages/Thoughts";
+import Contact from "./pages/Contact";
 
 export default function App() {
   return (
@@ -34,9 +34,9 @@ export default function App() {
           <Route path="projects" element={<Projects />} />
           <Route path="services" element={<Services />} />
           <Route path="about" element={<About />} />
-          {/* <Route path="feed" element={<Feed />} /> */}
-          {/* <Route path="thoughts" element={<Thoughts />} /> */}
-          {/* <Route path="contact" element={<Contact />} /> */}
+          <Route path="feed" element={<Feed />} />
+          <Route path="thoughts" element={<Thoughts />} />
+          <Route path="contact" element={<Contact />} />
           
         </Route>
       </Routes>
