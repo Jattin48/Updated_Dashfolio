@@ -1,9 +1,13 @@
 // backend/seed.js
 require('dotenv').config();
 const mongoose = require('mongoose');
-const Project = require('./models/Project');
 
-// Your initial project data
+// Import your schemas
+const Project = require('./models/Project');
+const Thought = require('./models/Thought');
+const FeedItem = require('./models/Feed');
+
+// 1. Project Data
 const seedProjects = [{
         title: "UNIVERSE",
         description: "A comprehensive full-stack college selection platform designed to help students navigate their educational options.",
@@ -30,27 +34,94 @@ const seedProjects = [{
     }
 ];
 
+// 2. Thoughts (Blog) Data
+const seedThoughts = [{
+        icon: "🧠",
+        title: "Breaking Down Graph Algorithms",
+        category: "Engineering",
+        readTime: "8 min read"
+    },
+    {
+        icon: "⚡",
+        title: "Optimizing React Re-renders in Complex UIs",
+        category: "Engineering",
+        readTime: "6 min read"
+    },
+    {
+        icon: "📈",
+        title: "Productize Your Design Skills",
+        category: "Business",
+        readTime: "5 min read"
+    },
+    {
+        icon: "🔗",
+        title: "Designing for Shareability",
+        category: "Design",
+        readTime: "4 min read"
+    }
+];
+
+// 3. Feed (Timeline) Data
+const seedFeedItems = [{
+        type: "video",
+        title: "Mastering Graph Algorithms in JS",
+        description: "Just dropped a new video breaking down Dijkstra's algorithm and how to implement it cleanly in JavaScript. Essential for your next DSA interview!",
+        linkText: "Watch on YouTube →",
+        linkUrl: "https://youtube.com",
+        tag: "YouTube",
+    },
+    {
+        type: "update",
+        title: "Liquid UI is officially live 🚀",
+        description: "After weeks of tweaking the sentiment analysis API, the dynamic frontend is finally behaving. Really proud of how the UI shifts based on the text inputs.",
+        linkText: "Check the Repo →",
+        linkUrl: "https://github.com",
+        tag: "Project Update",
+    },
+    {
+        type: "thought",
+        title: "Why React Server Components are game-changing",
+        description: "Been reading up on RSCs lately. The ability to keep heavy dependencies on the server while still shipping interactive UI is going to completely shift how we build full-stack apps.",
+        linkText: null,
+        linkUrl: null,
+        tag: "Insight",
+    }
+];
+
+// The Seeding Function
 const seedDB = async() => {
     try {
-        // 1. Connect to MongoDB
+        // Connect to MongoDB
         await mongoose.connect(process.env.MONGO_URI);
-        console.log('Connected to MongoDB...');
+        console.log('Connected to MongoDB... 🚀');
 
-        // 2. Clear out any existing projects so we don't get duplicates
+        // --- CLEAR EXISTING DATA ---
+        // This prevents duplicates if you run the script multiple times
         await Project.deleteMany({});
-        console.log('Cleared existing projects...');
+        await Thought.deleteMany({});
+        await FeedItem.deleteMany({});
+        console.log('Cleared existing database records...');
 
-        // 3. Insert the new seed data
+        // --- INSERT NEW DATA ---
         await Project.insertMany(seedProjects);
-        console.log('Successfully seeded database with initial projects!');
+        console.log('✅ Projects seeded successfully!');
+
+        await Thought.insertMany(seedThoughts);
+        console.log('✅ Thoughts seeded successfully!');
+
+        await FeedItem.insertMany(seedFeedItems);
+        console.log('✅ Feed activity seeded successfully!');
+
+        console.log('🎉 Database seeding complete!');
 
     } catch (error) {
-        console.error('Error seeding database:', error);
+        console.error('❌ Error seeding database:', error);
     } finally {
-        // 4. Close the connection
+        // Close the connection when done
         mongoose.connection.close();
+        process.exit(0);
     }
 };
 
-// Run the function
+// Execute the script
 seedDB();

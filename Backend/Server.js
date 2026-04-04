@@ -7,20 +7,24 @@ const cors = require('cors');
 const app = express();
 
 // --- Middleware ---
+// cors() allows your React frontend to communicate with this server
 app.use(cors());
+// express.json() allows the server to read JSON data from incoming requests
 app.use(express.json());
 
-// --- Routes ---
+// --- Import Routes ---
 const contactRoute = require('./routes/contact');
 const projectsRoute = require('./routes/projects');
 const thoughtsRoute = require('./routes/thoughts');
-const feedRoute = require('./routes/feed'); // Added Feed route
+const feedRoute = require('./routes/feed');
+const adminRoute = require('./routes/admin'); // Your secure login route
 
-// Tell Express to use these routes
+// --- Configure Routes ---
 app.use('/api/contact', contactRoute);
 app.use('/api/projects', projectsRoute);
 app.use('/api/thoughts', thoughtsRoute);
-app.use('/api/feed', feedRoute); // Added Feed endpoint
+app.use('/api/feed', feedRoute);
+app.use('/api/admin', adminRoute);
 
 // --- Database Connection ---
 mongoose.connect(process.env.MONGO_URI)
