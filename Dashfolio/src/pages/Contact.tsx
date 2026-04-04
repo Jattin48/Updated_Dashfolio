@@ -3,15 +3,47 @@ import Footer from "../components/Footer";
 
 export default function Contact() {
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isError, setIsError] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  // A simple handler to prevent page reload and show a success message
-  const handleSubmit = (e: FormEvent) => {
+  // The updated handler that sends data to your new Node/Express backend
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // In a real app, you would connect this to a service like Formspree or your own backend here
-    setIsSubmitted(true);
+    setIsLoading(true);
+    setIsError(false);
     
-    // Reset the success message after a few seconds
-    setTimeout(() => setIsSubmitted(false), 3000);
+    const form = e.currentTarget;
+    
+    // Grab the values from the form inputs
+    const formData = {
+      name: (form.elements.namedItem('name') as HTMLInputElement).value,
+      email: (form.elements.namedItem('email') as HTMLInputElement).value,
+      message: (form.elements.namedItem('message') as HTMLTextAreaElement).value,
+    };
+
+    try {
+      // Make sure your backend server (localhost:5000) is running!
+      const response = await fetch('http://localhost:5000/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        setIsSubmitted(true);
+        form.reset(); // Clear the form on success
+        setTimeout(() => setIsSubmitted(false), 3000); // Hide success message after 3s
+      } else {
+        setIsError(true);
+      }
+    } catch (error) {
+      console.error("Failed to send message:", error);
+      setIsError(true);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -46,6 +78,7 @@ export default function Contact() {
               <input 
                 type="text" 
                 id="name" 
+                name="name"
                 required
                 style={{ padding: '12px', borderRadius: '8px', border: '1px solid #333', backgroundColor: '#111', color: '#fff' }}
               />
@@ -56,6 +89,7 @@ export default function Contact() {
               <input 
                 type="email" 
                 id="email" 
+                name="email"
                 required
                 style={{ padding: '12px', borderRadius: '8px', border: '1px solid #333', backgroundColor: '#111', color: '#fff' }}
               />
@@ -65,18 +99,34 @@ export default function Contact() {
               <label htmlFor="message" style={{ fontSize: '0.9rem', color: '#a1a1aa' }}>Message</label>
               <textarea 
                 id="message" 
+                name="message"
                 rows={5}
                 required
                 style={{ padding: '12px', borderRadius: '8px', border: '1px solid #333', backgroundColor: '#111', color: '#fff', resize: 'vertical' }}
               ></textarea>
             </div>
 
+            {isError && (
+              <p style={{ color: '#ff6b6b', fontSize: '0.9rem', margin: 0 }}>
+                Something went wrong. Please try again.
+              </p>
+            )}
+
             <button 
               type="submit" 
+              disabled={isLoading}
               className="btn about-btn" 
-              style={{ padding: '12px', marginTop: '10px', width: '100%', display: 'flex', justifyContent: 'center' }}
+              style={{ 
+                padding: '12px', 
+                marginTop: '10px', 
+                width: '100%', 
+                display: 'flex', 
+                justifyContent: 'center',
+                opacity: isLoading ? 0.7 : 1,
+                cursor: isLoading ? 'not-allowed' : 'pointer'
+              }}
             >
-              {isSubmitted ? "Message Sent!" : "Send Message"}
+              {isLoading ? "Sending..." : isSubmitted ? "Message Sent!" : "Send Message"}
             </button>
           </form>
         </div>
@@ -111,7 +161,7 @@ export default function Contact() {
   );
 }
 
-// A quick helper component for the social links
+// Helper component for the social links
 function SocialLink({ icon, label, href }: { icon: string; label: string; href: string }) {
   return (
     <a 
