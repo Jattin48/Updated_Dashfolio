@@ -17,6 +17,7 @@ import Feed from "./pages/Feed";
 import Thoughts from "./pages/Thoughts";
 import Contact from "./pages/Contact";
 import AdminLogin from "./pages/AdminLogin"; 
+import AdminDashboard from "./pages/AdminDashboard";
 
 export default function App() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="thoughts" element={<Thoughts />} />
           <Route path="contact" element={<Contact />} />
           <Route path="admin" element={<AdminLogin />} />
+          <Route path="admin/dashboard" element={<AdminDashboard />} />
           
         </Route>
       </Routes>

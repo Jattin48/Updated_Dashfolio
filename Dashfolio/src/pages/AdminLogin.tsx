@@ -30,6 +30,7 @@ export default function AdminLogin() {
       } else {
         setError(true);
       }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (err) {
       setError(true);
     } finally {
