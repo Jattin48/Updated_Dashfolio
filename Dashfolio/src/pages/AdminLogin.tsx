@@ -1,5 +1,5 @@
 // pages/AdminLogin.tsx
-import { useState, FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function AdminLogin() {
