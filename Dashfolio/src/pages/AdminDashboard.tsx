@@ -1,4 +1,5 @@
-import { useState, useEffect, FormEvent } from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useState, useEffect, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function AdminDashboard() {
